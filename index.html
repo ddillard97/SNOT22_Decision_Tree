@@ -297,6 +297,14 @@ function showResult(score) {
     </table>
 
     <div style="text-align:center; margin-top:20px;">
+      <p><b>Tap Save my results, enter your Study ID, then press Submit.</b></p>
+      <a href="${saveLink(score)}"
+        style="display:inline-block; padding:10px; font-size:14px; background-color:#007BFF; color:white; text-decoration:none;">
+        Save my results
+      </a>
+    </div>
+
+    <div style="text-align:center; margin-top:20px;">
       <button onclick="restart()"
         style="background-color:#007BFF; color:white; border:none;">
         Restart
@@ -305,6 +313,17 @@ function showResult(score) {
 
   </div>
 `;
+}
+
+// Added for UNC study #26-0085: opens the Microsoft Form with the results filled in
+function saveLink(score) {
+  const items = Object.keys(answers).map(k => k.replace("Snot.", "") + " = " + answers[k]).join(", ");
+  const demo = Object.keys(demographics).map(k => k + " = " + demographics[k]).join(", ");
+  const q = v => encodeURIComponent('"' + v + '"');
+  return "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=T9WzWMkW00KvCB_KvQlWZob2IFaKcpRCiU8gWg5UK5RUMkFMNzJSNkozNE1ZSlA5NFdYRDQzMlFWMS4u"
+    + "&r13090cf758f3465e8b0f4d56eb52f2e9=" + q(score)
+    + "&r6810d61676444ba5bdb5504811adba50=" + q(Object.keys(answers).length)
+    + "&rcb0a704a3418473797eeff7abb61ff92=" + q(items + (demo ? ", " + demo : ""));
 }
 
 function restart() {
