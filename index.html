@@ -147,6 +147,7 @@ console.log(rules);
 
 function askQuestion(q) {
   const app = document.getElementById("app");
+  if (q === "Age" || q === "Gender") return askDemographic(q);
 
   app.innerHTML = `
     <div class="question">
@@ -189,6 +190,40 @@ function askQuestion(q) {
   `;
 }
 
+// Age and gender are asked as a number and as Male or Female, not on the 0-5 slider
+function askDemographic(q) {
+  document.getElementById("app").innerHTML = `
+    <div class="question">
+      <label><b>${q}</b></label><br><br>
+      ${q === "Age"
+        ? `<input type="number" id="demo" min="0" max="120" placeholder="Enter age">`
+        : `<select id="demo"><option value=""> </option><option value="M">Male</option><option value="F">Female</option></select>
+           <p style="font-size: 14px; color: gray;"><i>The scoring only has these two options.</i></p>`}
+      <div style="margin-top: 15px;">
+        <button onclick="submitDemographic('${q}')"
+          style="background-color:#007BFF; color:white; border:none;">
+          Submit
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function submitDemographic(q) {
+  const val = document.getElementById("demo").value;
+  if (!val) return;
+  demographics[q] = val;
+  nextStep();
+}
+
+// Everything the tree can use: survey answers plus age and gender
+function known() {
+  const k = { ...answers };
+  if (demographics["Age"]) k["Age"] = parseFloat(demographics["Age"]);
+  if (demographics["Gender"]) k["Gender"] = demographics["Gender"];
+  return k;
+}
+
 function updateSliderValue(val) {
   document.getElementById("sliderValue").innerText = val;
 }
@@ -202,6 +237,7 @@ function submitAnswer(q) {
 // -------------------- DECISION TREE --------------------
 
 function getNextQuestion() {
+  const answers = known();
   for (let rule of rules) {
 
     // Check if rule is still possible
@@ -238,6 +274,7 @@ function evaluateTree(answers) {
 
       if (op === "<") return answers[q] < val;
       if (op === ">=") return answers[q] >= val;
+      if (op === "==") return answers[q] === val;
 
       return false;
     });
@@ -251,7 +288,7 @@ function evaluateTree(answers) {
 function nextStep() {
   if (!started) return showDemographics();
 
-  const result = evaluateTree(answers);
+  const result = evaluateTree(known());
   if (result !== null) return showResult(result);
 
   const nextQ = getNextQuestion();
